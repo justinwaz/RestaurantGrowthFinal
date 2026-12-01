@@ -1,0 +1,53 @@
+{
+    "feature_order": [
+        "Intercept",
+        "revenue_growth",
+        "stock_price_change"
+    ],
+    "coefficients": [
+        0.0353497621995431,
+        0.2529742650131041,
+        0.050830168856670396
+    ],
+    "covariance_matrix": [
+        [
+            3.2365280828884005e-05,
+            -3.496875072561983e-05,
+            -9.374873266239501e-06
+        ],
+        [
+            -3.496875072561983e-05,
+            0.00038608374235119615,
+            -9.130774188481361e-06
+        ],
+        [
+            -9.374873266239501e-06,
+            -9.130774188481361e-06,
+            9.782342581175358e-05
+        ]
+    ],
+    "residual_variance": 0.03229526458994617,
+    "degrees_of_freedom": 1145.0,
+    "predictor_lower_limits": {
+        "revenue_growth": -0.42233731216935827,
+        "stock_price_change": -0.8318272845424522
+    },
+    "predictor_upper_limits": {
+        "revenue_growth": 1.9004229257303864,
+        "stock_price_change": 2.6306506364922178
+    },
+    "training_outcome_limits": {
+        "lower": -0.436031715143505,
+        "upper": 1.1033755285209954
+    },
+    "training_observations": 1148,
+    "training_companies": 129,
+    "first_target_year": 2004,
+    "last_target_year": 2026,
+    "growth_units": "decimal: 0.10 means 10%",
+    "winsorization_percentiles": [
+        0.01,
+        0.99
+    ],
+    "interval_note": "OLS model-based intervals fitted to winsorized outcomes. Historical coverage was evaluated using an earlier model, not this full-sample refit."
+}

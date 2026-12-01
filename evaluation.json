@@ -1,0 +1,130 @@
+{
+  "historical_model": {
+    "feature_order": [
+      "Intercept",
+      "revenue_growth",
+      "stock_price_change"
+    ],
+    "coefficients": [
+      0.029148902273234623,
+      0.3133809501173062,
+      0.04078171718175267
+    ],
+    "covariance_matrix": [
+      [
+        3.590619097835685e-05,
+        -4.232131577669719e-05,
+        -1.0617704813581403e-05
+      ],
+      [
+        -4.232131577669719e-05,
+        0.0006266556015780874,
+        -1.84039890466587e-05
+      ],
+      [
+        -1.0617704813581403e-05,
+        -1.84039890466587e-05,
+        0.00010936853319640169
+      ]
+    ],
+    "residual_variance": 0.030548677872061968,
+    "degrees_of_freedom": 959.0,
+    "predictor_lower_limits": {
+      "revenue_growth": -0.434753474307606,
+      "stock_price_change": -0.8536997216613
+    },
+    "predictor_upper_limits": {
+      "revenue_growth": 1.385577448184275,
+      "stock_price_change": 2.702167455876022
+    },
+    "last_training_target_year": 2021
+  },
+  "summary": {
+    "evaluation_observations": 178,
+    "first_target_year": 2022,
+    "last_target_year": 2025,
+    "interval_coverage": 0.9606741573033708,
+    "average_interval_width_pp": 68.72465031052253,
+    "note": "Results from the earlier training-period models, used for model selection. Not an independent test of the final refit."
+  },
+  "model_comparison": [
+    {
+      "Data": "Winsorized",
+      "Model": "Growth + stock-price change",
+      "Observations": 178,
+      "MAE (percentage points)": 10.062273455835792
+    },
+    {
+      "Data": "Winsorized",
+      "Model": "Growth only",
+      "Observations": 178,
+      "MAE (percentage points)": 10.285888150045697
+    },
+    {
+      "Data": "Winsorized",
+      "Model": "Growth + CAPEX change",
+      "Observations": 178,
+      "MAE (percentage points)": 10.34434461353682
+    },
+    {
+      "Data": "Original",
+      "Model": "Growth only",
+      "Observations": 178,
+      "MAE (percentage points)": 10.388175194565196
+    },
+    {
+      "Data": "Original",
+      "Model": "Growth + stock-price change",
+      "Observations": 178,
+      "MAE (percentage points)": 10.389772607849874
+    },
+    {
+      "Data": "Original",
+      "Model": "Growth + CAPEX change",
+      "Observations": 178,
+      "MAE (percentage points)": 10.422472187404818
+    },
+    {
+      "Data": "Winsorized",
+      "Model": "Repeat current growth",
+      "Observations": 178,
+      "MAE (percentage points)": 14.76
+    },
+    {
+      "Data": "Original",
+      "Model": "Repeat current growth",
+      "Observations": 178,
+      "MAE (percentage points)": 16.638399893872716
+    }
+  ],
+  "by_year": [
+    {
+      "target_year": 2022,
+      "observations": 43,
+      "model_mae_pp": 17.50386136686166,
+      "benchmark_mae_pp": 27.593646352971238,
+      "interval_coverage": 0.9302325581395348
+    },
+    {
+      "target_year": 2023,
+      "observations": 46,
+      "model_mae_pp": 6.994149429538845,
+      "benchmark_mae_pp": 18.152172658292447,
+      "interval_coverage": 0.9782608695652174
+    },
+    {
+      "target_year": 2024,
+      "observations": 46,
+      "model_mae_pp": 10.485435400641745,
+      "benchmark_mae_pp": 12.224585960406705,
+      "interval_coverage": 0.9565217391304348
+    },
+    {
+      "target_year": 2025,
+      "observations": 43,
+      "model_mae_pp": 5.450179864544481,
+      "benchmark_mae_pp": 8.785523057474881,
+      "interval_coverage": 0.9767441860465116
+    }
+  ]
+}
