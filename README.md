@@ -1,6 +1,6 @@
 # 🍽️ Restaurant Revenue Forecast
 
-An academic project by **Justin Wang and Chris Xuan**.
+Academic project by **Justin Wang and Chris Xuan**.
 
 An interactive **Streamlit** application that estimates next-year revenue growth for restaurant companies, compares forecasts with historical outcomes, and explains the uncertainty surrounding each prediction.
 
