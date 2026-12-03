@@ -31,7 +31,7 @@ The final model is a pooled ordinary least-squares (OLS) regression:
 
 Growth values enter the model as decimals: `0.10` means `10%`. The same fitted model is used for every company; restaurant categories are descriptive.
 
-We also tested growth-only regressions and regressions combining growth with the change in CAPEX divided by total assets. CAPEX is **not** included in the final model.
+We also tested growth-only regressions and regressions combining growth with the year-to-year change in the CAPEX-to-total-assets ratio. CAPEX is **not** included in the final model.
 
 Training predictors and outcomes were winsorized at the 1st and 99th percentiles to limit the influence of extreme values. Historical evaluation used training-derived caps for predictors and unchanged actual outcomes.
 
@@ -76,7 +76,7 @@ These results informed model selection; they are **not an independent test of th
 | `forecast.py` | Growth forecasts and prediction intervals |
 | `public_data.py` | Refreshing public company inputs |
 | `training_analysis.py` | Core model preparation, estimation, and evaluation |
-| Colab notebook (`.ipynb`) | Original analysis, explanations, and outputs |
+| `Restaurant_Revenue_Forecast-3.ipynb` | Original analysis, explanations, and outputs |
 | `model_parameters.json` | Final fitted model parameters and input limits |
 | `evaluation.json` | Historical model parameters and evaluation results |
 | `public_company_history.csv` | Saved public company data |
