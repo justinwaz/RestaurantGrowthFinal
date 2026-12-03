@@ -10,7 +10,10 @@ from forecast import predict_growth
 from public_data import refresh_company
 
 BASE = Path(__file__).resolve().parent
-REPOSITORY = ""  # Optional: paste the URL of your new GitHub repository here.
+# GitHub and BU-shared Colab links 
+REPOSITORY = "https://github.com/justinwaz/RestaurantGrowthFinal/tree/main"
+COLAB_URL = "https://colab.research.google.com/drive/1byXtLJzB5yjePW4gMPvk2C-6uAuF099x?usp=sharing"
+NOTEBOOK = "Restaurant_Revenue_Forecast-2.ipynb"  
 st.set_page_config(page_title="Restaurant Revenue Forecast", page_icon="🍽️", layout="wide")
 
 # Small saved files are read directly: no training occurs in this app.
@@ -21,7 +24,7 @@ history = history.sort_values(["ticker", "fiscal_year"])
 companies = history[["ticker", "company", "category"]].drop_duplicates("ticker")
 names = companies.set_index("ticker")["company"].to_dict()
 
-# Business descriptions are context, not extra model predictors.
+# Business descriptions 
 BACKGROUNDS = {
     "MCD": ("McDonald's combines franchised restaurants with company-operated locations.",
             "https://corporate.mcdonalds.com/"),
@@ -92,8 +95,13 @@ def show_history(records):
         "fiscal_year": "Fiscal year", "revenue": "Revenue", "revenue_growth": "Revenue growth",
         "stock_price_change": "Stock-price change"
     })
-    st.dataframe(table.style.format({"Fiscal year": "{:.0f}", "Revenue": "${:,.0f}",
-                 "Revenue growth": "{:.2%}", "Stock-price change": "{:.2%}"}, na_rep="—"), hide_index=True)
+    # Format only the display copy so missing growth is not zero.
+    formats = {"Fiscal year": "{:.0f}", "Revenue": "${:,.0f}",
+               "Revenue growth": "{:.2%}", "Stock-price change": "{:.2%}"}
+    for column, pattern in formats.items():
+        table[column] = table[column].map(lambda value: "Not available" if pd.isna(value) else pattern.format(value))
+    st.dataframe(table, hide_index=True)
+    st.caption("The first year has no preceding annual record in this snapshot, so its growth rates are unavailable.")
 
 
 def show_comparison():
@@ -119,16 +127,20 @@ def show_comparison():
     if table["Target fiscal year"].nunique() > 1:
         st.warning("These companies have different target fiscal years; charts are grouped by year.")
     for year, group in table.groupby("Target fiscal year"):
-        # Side-by-side bars compare rates; stacking would incorrectly add them.
+        # Label the two years explicitly: actual growth precedes the forecast year.
+        year = int(year)
+        actual_label, forecast_label = f"Actual growth — FY{year - 1}", f"Forecast growth — FY{year}"
         chart = group.melt(id_vars="Company", value_vars=["Latest actual growth", "Predicted growth"],
                            var_name="Measure", value_name="Growth (%)")
+        chart["Measure"] = chart["Measure"].replace({"Latest actual growth": actual_label, "Predicted growth": forecast_label})
         chart["Growth (%)"] *= 100
         fig = px.bar(chart, x="Growth (%)", y="Company", color="Measure", barmode="group",
-                     orientation="h", text_auto=".2f", title=f"Growth comparison — fiscal {year}",
-                     color_discrete_map={"Latest actual growth": "#94A3B8", "Predicted growth": "#38BDF8"})
+                     orientation="h", text_auto=".2f", title=f"FY{year - 1} actual growth and FY{year} forecasts",
+                     color_discrete_map={actual_label: "#94A3B8", forecast_label: "#38BDF8"})
         fig.update_layout(height=max(280, len(group) * 95 + 100), legend=dict(orientation="h", y=1.12))
         st.plotly_chart(fig, width="stretch", key=f"comparison_{year}")
-    st.caption("Bars show point estimates. The table below includes the model-based 95% prediction intervals.")
+    st.caption("Gray bars show prior-year actual growth; blue bars show next-year forecasts. "
+               "This is not a forecast-accuracy test. The table includes model-based 95% prediction intervals.")
     formats = {column: "{:.2%}" for column in ["Latest actual growth", "Predicted growth",
                                                "Lower growth bound", "Upper growth bound"]}
     formats["Predicted revenue ($ billions)"] = "${:.2f}"
@@ -232,16 +244,19 @@ with forecast_tab:
         show_comparison()
     with st.expander("Try different assumptions"):
         st.caption("Changes are hypothetical sensitivity checks, not causal effects.")
-        revenue = st.number_input("Starting annual revenue ($)", min_value=1.0,
-                                  value=float(current["revenue"]), step=1e6, key=f"revenue_{ticker}")
+        # Millions make large inputs readable; convert back to dollars for revenue outputs.
+        revenue_millions = st.number_input("Starting annual revenue ($ millions)", min_value=0.000001,
+                                          value=float(current["revenue"] / 1e6), step=1.0, key=f"revenue_millions_{ticker}")
         growth = st.number_input("Current revenue growth (%)", min_value=-100.0,
                                  value=float(current["revenue_growth"] * 100), step=1.0, key=f"growth_{ticker}")
         stock = st.number_input("Annual stock-price change (%)", min_value=-100.0,
                                 value=float(current["stock_price_change"] * 100), step=1.0, key=f"stock_{ticker}")
-        show_prediction(predict_growth(growth / 100, stock / 100, model), revenue)
+        # Widgets use percentages; the model expects decimals (10% becomes 0.10).
+        show_prediction(predict_growth(growth / 100, stock / 100, model), revenue_millions * 1e6)
 
 with performance_tab:
     st.subheader("How well did the approach perform?")
+    st.caption("The repeat-current-growth benchmark assumes next year's growth equals current growth. Lower MAE is better.")
     performance = pd.DataFrame(evaluation["model_comparison"])
     yearly = pd.DataFrame(evaluation["by_year"])
     summary = evaluation["summary"]
@@ -278,24 +293,38 @@ with performance_tab:
     with st.expander("Compare a past prediction with the actual outcome"):
         show_historical_check(records, ticker)
 
+# Display the actual files, including every notebook code cell, without executing them.
 with source_tab:
     st.subheader("Application and training source code")
-    if REPOSITORY:
-        st.markdown(f"[Open the GitHub repository]({REPOSITORY})")
+    for label, url in [("GitHub repository", REPOSITORY), ("Original Colab notebook", COLAB_URL)]:
+        if url:
+            st.markdown(f"[{label}]({url})")
+    st.write("Colab contains the original analysis and public-data preparation. "
+             "The training script reproduces the core model training and evaluation.")
     files = {"streamlit_app.py": "Interface and results display.",
              "forecast.py": "Saved regression and prediction-interval calculations.",
              "public_data.py": "Public annual inputs and fiscal-date checks.",
-             "training_analysis.py": "Model preparation, estimation, evaluation, and export."}
+             "training_analysis.py": "Core model preparation, estimation, evaluation, and export.",
+             NOTEBOOK: "Original Colab notebook; download to view its text and outputs."}
     filename = st.selectbox("Choose a code file", list(files), key="source_file")
     st.caption(files[filename])
-    if (BASE / filename).is_file():
-        code = (BASE / filename).read_text()
-        st.download_button("Download this code file", code, file_name=filename, mime="text/plain")
+    path = BASE / filename
+    if path.is_file():
+        contents = path.read_text(encoding="utf-8")
+        is_notebook = path.suffix == ".ipynb"
+        st.download_button("Download this code file", contents, file_name=filename,
+                           mime="application/json" if is_notebook else "text/plain")
+        code = contents
+        if is_notebook:
+            notebook = json.loads(contents)
+            code = "\n\n".join(f"# Notebook cell {i}\n" + "".join(cell.get("source", []))
+                               for i, cell in enumerate(notebook.get("cells", []), 1) if cell.get("cell_type") == "code")
         st.code(code, language="python", line_numbers=True)
     else:
         st.info(f"Upload {filename} to the repository root to display it here.")
-    st.caption("Training runs separately with the required historical data. The app reads its saved outputs.")
+    st.caption("Training runs separately; the app reads saved results. Notebook code is displayed, not executed.")
 
+# Credit the data, software, course methods, and AI assistance used in the project.
 with attribution_tab:
     st.subheader("Sources & attribution")
     st.markdown("""
@@ -307,73 +336,61 @@ with attribution_tab:
 - Company filings and investor-relations releases: fiscal dates and company descriptions.
 
 **Libraries and documentation**
-- [Streamlit](https://docs.streamlit.io/): interface and interactive controls.
-- [pandas](https://pandas.pydata.org/docs/) and [NumPy](https://numpy.org/doc/): tables and numerical calculations.
-- [statsmodels](https://www.statsmodels.org/stable/): OLS estimation in the training analysis.
-- [SciPy](https://docs.scipy.org/doc/scipy/): Student-t critical values for prediction intervals.
-- [Plotly](https://plotly.com/python/): revenue and comparison charts.
+- [Streamlit](https://docs.streamlit.io/): interface and controls; [Plotly](https://plotly.com/python/): charts.
+- [pandas](https://pandas.pydata.org/docs/) and [NumPy](https://numpy.org/doc/): tables and calculations.
+- [statsmodels](https://www.statsmodels.org/stable/): OLS training; [SciPy](https://docs.scipy.org/doc/scipy/): Student-t interval calculations.
 - [yfinance](https://ranaroussi.github.io/yfinance/): public-data retrieval.
 
-**Methods:** Course concepts in regression, financial ratios, winsorization, and model evaluation;
+**Methods:** Course concepts in regression, financial ratios, winsorization, and evaluation;
 [NIST's explanation of prediction intervals](https://www.itl.nist.gov/div898/handbook/pmd/section5/pmd512.htm).
 
-**AI assistance:** ChatGPT assisted with code generation, debugging, data-preparation logic,
-model-comparison experiments, interface organization, and explanations.
-Forecasts are calculated by the saved regression model.
+**AI assistance:** ChatGPT assisted with code generation, debugging, data preparation, model-comparison experiments,
+interface organization, and explanations. The saved regression model calculates the forecasts.
 """)
     st.markdown(f"[Reporting source for {names[ticker]}]({BACKGROUNDS[ticker][1]})")
 
+# Explain the model and its limits so users can interpret the numbers responsibly.
 with help_tab:
     st.subheader("Theory & help")
-    st.write("Choose a company, check its input year, and read the forecast alongside its interval and benchmark. "
+    st.write("Choose a company, check its input year, and read the forecast with its interval and benchmark. "
              "Expand the optional tools or use Model performance to check historical evidence.")
     with st.expander("What does the model predict?", expanded=True):
-        st.markdown("""
-The outcome is **next-year revenue growth**: following-year revenue divided by current revenue, minus one.
-The predictors are **current revenue growth** and **annual split-adjusted stock-price change**, excluding dividends.
-The dollar forecast is current revenue multiplied by one plus predicted growth. Revenue is different from profit.
-
-The same pooled regression is used for every company. Categories are descriptive; coefficients describe associations.
-The reporting company may include several brands, and franchise structures affect reported revenue.
-""")
+        st.write("Next-year revenue growth equals following-year revenue divided by current revenue, minus one. "
+                 "Predictors are current revenue growth and annual split-adjusted stock-price change, excluding dividends. "
+                 "Predicted revenue equals current revenue multiplied by one plus predicted growth. Revenue is not profit.")
         st.latex(r"\widehat{g}_{t+1}=\beta_0+\beta_1g_t+\beta_2s_t")
-        st.dataframe(pd.DataFrame({"Term": model["feature_order"], "Coefficient": model["coefficients"]})
-                     .style.format({"Coefficient": "{:.6f}"}), hide_index=True)
-        st.caption("Growth inputs use decimals: 0.10 means 10%. OLS minimizes squared training errors.")
+        # Rename display labels while preserving the saved coefficient order.
+        labels = {"Intercept": "Intercept", "revenue_growth": "Revenue growth", "stock_price_change": "Stock-price change"}
+        st.dataframe(pd.DataFrame({"Term": [labels.get(term, term) for term in model["feature_order"]],
+                                  "Coefficient": model["coefficients"]}).style.format({"Coefficient": "{:.6f}"}), hide_index=True)
+        st.caption("Inputs use decimals: 0.10 means 10%. OLS minimizes squared training errors. "
+                   "All companies use the same pooled model; categories are descriptive and relationships are not causal.")
     with st.expander("How were data prepared and models evaluated?"):
         st.markdown("""
-- The original SIC 5812 sample contained 1,715 records across 176 companies; the expanded download added seven records.
-- Active and inactive firms were included. RBI LP was excluded to avoid overweighting overlapping RBI financial results.
-- Growth was calculated within companies across consecutive fiscal years, with valid denominators and complete inputs.
-- Training inputs and outcomes were capped at their 1st/99th percentiles. Evaluation inputs used training limits;
-  actual evaluation outcomes were left unchanged. Final-refit limits were recalculated on the final training sample.
-- The initial six regressions compared growth alone, growth plus CAPEX-ratio change, and growth plus stock-price change,
-  using original and winsorized values. The last approach had the lowest MAE among those six candidates.
-- MAE is the mean absolute prediction error in percentage points. It is not an accuracy percentage.
+- The expanded SIC 5812 download contains 1,722 records across 176 companies, seven more records than the original download.
+- Active and inactive firms are included. RBI LP is excluded to avoid overweighting overlapping RBI financial results.
+- Growth uses consecutive fiscal years within companies, valid denominators, and complete inputs.
+- Winsorization caps training inputs and outcomes at their 1st/99th percentiles. Evaluation inputs use those training limits; actual outcomes remain uncapped. Final-refit limits use the final training sample.
+- Six initial regressions compare growth alone, growth plus CAPEX/assets-ratio change, and growth plus stock-price change, each with original or winsorized data. The winsorized growth-and-stock model has the lowest MAE among these six.
+- CAPEX is capital expenditure; the tested investment variable is the year-to-year change in the CAPEX/assets ratio. It is not used in the final model.
+- MAE is mean absolute prediction error in percentage points, not an accuracy percentage.
 """)
         st.write(f"**Final training sample:** {model['training_observations']:,} observations across "
-                 f"{model['training_companies']} companies; target years "
-                 f"{model['first_target_year']}–{model['last_target_year']}.")
-        st.caption("The final model does not require CAPEX data. Historical evaluation uses the earlier fitted model.")
+                 f"{model['training_companies']} companies; target years {model['first_target_year']}–{model['last_target_year']}.")
     with st.expander("Why are the 95% intervals wide?"):
-        st.markdown("""
-Prediction intervals include uncertainty in the fitted relationship **and** variation in individual outcomes.
-They aim for 95% coverage under the model assumptions; they do not mean the point prediction is 95% accurate.
-Much company-year variation remains unexplained, producing wide and often similarly sized intervals.
-
-A range crossing zero permits both a decline and an increase. It is not a test of whether a regression coefficient is zero.
-The model was fitted to capped outcomes, so these are approximate intervals for actual growth.
-Historical coverage does not guarantee future coverage.
-""")
+        st.write("Prediction intervals include uncertainty in the fitted relationship and variation in individual outcomes. "
+                 "They aim for 95% coverage under the assumptions, not 95% point-prediction accuracy. "
+                 "Substantial unexplained variation produces wide, often similarly sized intervals.")
+        st.write("A range crossing zero permits both decline and growth; it does not test whether a coefficient is zero. "
+                 "Training outcomes were capped, so intervals are approximate for actual growth. Historical coverage does not guarantee future coverage.")
     with st.expander("Dates, refresh, and limitations"):
         st.markdown("""
-- Each forecast targets the fiscal year after the latest usable annual input. Companies may therefore have different targets.
-- Refresh retrieves annual public inputs and fiscal-year-end prices; it does not retrain the model or use today's stock price.
-- Newly returned annual periods need verified fiscal dates. If refresh fails, the saved or previously refreshed data remains.
-- A missing first growth value usually means there is no preceding annual record in the saved public history.
-- Historical checks use current data snapshots and fiscal-year groups, not exact historical publication dates.
-- Results informed model selection and further exploration; they are not an untouched independent final test.
-- Restaurant openings, same-store sales, acquisitions, demand, and differences in franchise structures can affect accuracy.
-  These operating drivers are not directly captured by the two final predictors.
-- Scenarios are hypothetical; extreme inputs are capped. Public-company results may not generalize to small private restaurants.
+- Forecasts target the year after each company's latest usable annual input, so companies can have different target years.
+- Refresh retrieves annual inputs and fiscal-year-end prices, not today's price, and does not retrain the model. New periods require verified fiscal dates; a failed refresh retains previous data.
+- First-year growth is unavailable without a preceding annual record. Scenarios are hypothetical, and extreme inputs are capped.
+- Historical checks use current data snapshots and fiscal-year groups, not exact publication dates. Results informed selection and exploration; they are not an untouched independent test of the final refit.
+- Restaurant openings, same-store sales, acquisitions, demand, and franchise structures can affect accuracy but are not directly captured by the two final predictors.
+- Revenue covers the consolidated reporting company, potentially including several brands. Public-company results may not generalize to small private restaurants.
 """)
+
+
