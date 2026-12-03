@@ -344,8 +344,7 @@ with attribution_tab:
 **Methods:** Course concepts in regression, financial ratios, winsorization, and evaluation;
 [NIST's explanation of prediction intervals](https://www.itl.nist.gov/div898/handbook/pmd/section5/pmd512.htm).
 
-**AI assistance:** ChatGPT assisted with code generation, debugging, data preparation, model-comparison experiments,
-interface organization, and explanations. The saved regression model calculates the forecasts.
+**AI assistance:** ChatGPT assisted with code generation, debugging, code cleaning,and explanations. The saved regression model calculates the forecasts.
 """)
     st.markdown(f"[Reporting source for {names[ticker]}]({BACKGROUNDS[ticker][1]})")
 
