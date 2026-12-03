@@ -1,16 +1,16 @@
 # 🍽️ Restaurant Revenue Forecast
 
-Academic project by **Justin Wang and Chris Xuan**.
+Project by **Justin Wang and Chris Xuan**.
 
 An interactive **Streamlit** application that estimates next-year revenue growth for restaurant companies, compares forecasts with historical outcomes, and explains the uncertainty surrounding each prediction.
 
-The app features McDonald's, Wingstop, Chipotle, Shake Shack, Starbucks, Texas Roadhouse, Brinker International, and The Cheesecake Factory.
+The app features 8 Companies, them being McDonald's, Wingstop, Chipotle, Shake Shack, Starbucks, Texas Roadhouse, Brinker International, and The Cheesecake Factory.
 
 ## ✨ Features
 
 The app is organized into five tabs:
 
-1. **📈 Revenue forecast:** View a company's annual revenue, predicted growth, predicted revenue, and model-based 95% prediction interval. Expand the tools to explore revenue history, compare companies, or change assumptions.
+1. **📈 Revenue forecast:** View a company's annual revenue, predicted growth, predicted revenue, and model-based 95% prediction interval. Includes further tools to explore revenue history, compare companies, or change assumptions.
 2. **📊 Model performance:** Compare regression models and simple benchmarks using mean absolute error (MAE), review results by year, and compare historical forecasts with actual outcomes.
 3. **💻 App source code:** View and download the application's Python files and the original Colab notebook's code.
 4. **📎 Sources & attribution:** Review the data providers, Python libraries, references, and AI assistance used in the project.
