@@ -215,6 +215,7 @@ forecast_tab, performance_tab, source_tab, attribution_tab, help_tab = st.tabs([
     "📎 Sources & attribution", "📚 Theory & help"
 ])
 
+# Tab 1: Revenue forecast — show forecasts, history, comparisons, and scenarios.
 with forecast_tab:
     input_year, target_year = int(current["fiscal_year"]), int(current["fiscal_year"]) + 1
     st.subheader(f"{names[ticker]}: fiscal {target_year} forecast")
@@ -253,7 +254,8 @@ with forecast_tab:
                                 value=float(current["stock_price_change"] * 100), step=1.0, key=f"stock_{ticker}")
         # Widgets use percentages; the model expects decimals (10% becomes 0.10).
         show_prediction(predict_growth(growth / 100, stock / 100, model), revenue_millions * 1e6)
-
+        
+# Tab 2: Model performance — compare models and check predictions against actual outcomes.
 with performance_tab:
     st.subheader("How well did the approach perform?")
     st.caption("The repeat-current-growth benchmark assumes next year's growth equals current growth. Lower MAE is better.")
@@ -293,7 +295,7 @@ with performance_tab:
     with st.expander("Compare a past prediction with the actual outcome"):
         show_historical_check(records, ticker)
 
-# Display the actual files, including every notebook code cell, without executing them.
+# Tab 3: App source code — let users view and download the app and notebook code.
 with source_tab:
     st.subheader("Application and training source code")
     for label, url in [("GitHub repository", REPOSITORY), ("Original Colab notebook", COLAB_URL)]:
@@ -324,7 +326,7 @@ with source_tab:
         st.info(f"Upload {filename} to the repository root to display it here.")
     st.caption("Training runs separately; the app reads saved results. Notebook code is displayed, not executed.")
 
-# Credit the data, software, course methods, and AI assistance used in the project.
+# Tab 4: Sources & attribution — credit data sources, libraries, references, and AI assistance.
 with attribution_tab:
     st.subheader("Sources & attribution")
     st.markdown("""
@@ -347,7 +349,7 @@ with attribution_tab:
 """)
     st.markdown(f"[Reporting source for {names[ticker]}]({BACKGROUNDS[ticker][1]})")
 
-# Explain the model and its limits so users can interpret the numbers responsibly.
+# Tab 5: Theory & help — explain the model, variables, uncertainty, and app controls.
 with help_tab:
     st.subheader("Theory & help")
     st.write("Choose a company, check its input year, and read the forecast with its interval and benchmark. "
