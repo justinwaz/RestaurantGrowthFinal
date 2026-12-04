@@ -389,10 +389,10 @@ with help_tab:
     with st.expander("Dates, refresh, and limitations"):
         st.markdown("""
 - Forecasts target the year after each company's latest usable annual input, so companies can have different target years.
-- Refresh retrieves annual inputs and fiscal-year-end prices, not today's price, and does not retrain the model. New periods require verified fiscal dates; a failed refresh retains previous data.
+- Refresh retrieves annual inputs and fiscal-year-end prices, not today's price, and does not retrain the model. New periods require verified fiscal dates and if a refresh fails, the previous data is kept.
 - First-year growth is unavailable without a preceding annual record. Scenarios are hypothetical, and extreme inputs are capped.
-- Historical checks use current data snapshots and fiscal-year groups, not exact publication dates. Results informed selection and exploration; they are not an untouched independent test of the final refit.
-- Restaurant openings, same-store sales, acquisitions, demand, and franchise structures can affect accuracy but are not directly captured by the two final predictors.
+- Past accuracy numbers use today's data snapshots, not what was known at the time. We also used these results to choose the model, so they are not a fully independent test.
+- Restaurant openings, same-store sales, acquisitions, demand, and franchise structures can affect accuracy but are not directly captured by current revenue growth and stock-price change.
 - Revenue covers the consolidated reporting company, potentially including several brands. Public-company results may not generalize to small private restaurants.
 """)
 
