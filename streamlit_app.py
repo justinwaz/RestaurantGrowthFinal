@@ -331,12 +331,12 @@ with attribution_tab:
 **Authors:** Justin Wang and Chris Xuan.
 
 **Data sources**
-- [WRDS / Compustat](https://wrds-www.wharton.upenn.edu/): historical training and evaluation data.
-- [Yahoo Finance](https://finance.yahoo.com/) through [yfinance](https://ranaroussi.github.io/yfinance/): public annual inputs.
+- [WRDS / Compustat](https://wrds-www.wharton.upenn.edu/): Historical financial and stock-price data used to train and evaluate the models.
+- [Yahoo Finance](https://finance.yahoo.com/) through [yfinance](https://ranaroussi.github.io/yfinance/):  Public annual revenue and historical stock prices used for company forecasts.
 - Company filings and investor-relations releases: fiscal dates and company descriptions.
 
 **Libraries and documentation**
-- [Streamlit](https://docs.streamlit.io/): interface and controls; [Plotly](https://plotly.com/python/): charts.
+- [Streamlit](https://docs.streamlit.io/): Builds the app's tabs, company selector, input boxes, tables, and forecast displays.; [Plotly](https://plotly.com/python/): charts.
 - [pandas](https://pandas.pydata.org/docs/) and [NumPy](https://numpy.org/doc/): tables and calculations.
 - [statsmodels](https://www.statsmodels.org/stable/): OLS training; [SciPy](https://docs.scipy.org/doc/scipy/): Student-t interval calculations.
 - [yfinance](https://ranaroussi.github.io/yfinance/): public-data retrieval.
@@ -344,7 +344,7 @@ with attribution_tab:
 **Methods:** Course concepts in regression, financial ratios, winsorization, and evaluation;
 [NIST's explanation of prediction intervals](https://www.itl.nist.gov/div898/handbook/pmd/section5/pmd512.htm).
 
-**AI assistance:** ChatGPT assisted with code generation, debugging, code cleaning,and explanations. The saved regression model calculates the forecasts.
+**AI assistance:** ChatGPT assisted with code generation, debugging, code cleaning,and explanations. Forecasts are calculated by the saved regression model.
 """)
     st.markdown(f"[Reporting source for {names[ticker]}]({BACKGROUNDS[ticker][1]})")
 
