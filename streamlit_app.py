@@ -68,8 +68,7 @@ def show_prediction(result, revenue):
     st.info(f"Model-based 95% prediction interval: **{lower:.2%} to {upper:.2%}**")
     st.write(f"Corresponding revenue range: **${revenue * (1 + lower) / 1e9:.2f} billion "
              f"to ${revenue * (1 + upper) / 1e9:.2f} billion**.")
-    "If the model's assumptions hold, next year's growth should land "
-        "inside this range about 95% of the time."
+   
 
     st.caption("If the model's assumptions hold, next year's growth should land "
         "inside this range about 95% of the time. It is approximate: "
