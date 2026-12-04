@@ -358,7 +358,7 @@ with help_tab:
     st.write("Choose a company, check its input year, and read the forecast with its interval and benchmark. "
              "Expand the optional tools or use Model performance to check historical evidence.")
     with st.expander("What does the model predict?", expanded=True):
-        st.write("Next-year revenue growth equals following-year revenue divided by current revenue, minus one. "
+        st.write("Next-year growth is the percentage change in revenue from this year to next year. "
                  "Predictors are current revenue growth and annual split-adjusted stock-price change, excluding dividends. "
                  "Predicted revenue equals current revenue multiplied by one plus predicted growth. Revenue is not profit.")
         st.latex(r"\widehat{g}_{t+1}=\beta_0+\beta_1g_t+\beta_2s_t")
