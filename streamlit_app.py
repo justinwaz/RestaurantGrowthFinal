@@ -341,8 +341,7 @@ with attribution_tab:
 - [statsmodels](https://www.statsmodels.org/stable/): OLS training; [SciPy](https://docs.scipy.org/doc/scipy/): Student-t interval calculations.
 - [yfinance](https://ranaroussi.github.io/yfinance/): public-data retrieval.
 
-**Methods:** Course concepts in regression, financial ratios, winsorization, and evaluation;
-[NIST's explanation of prediction intervals](https://www.itl.nist.gov/div898/handbook/pmd/section5/pmd512.htm).
+**Methods:** Course concepts in regression, financial ratios, winsorization, and evaluation.
 
 **AI assistance:** ChatGPT assisted with code generation, debugging, code cleaning,and explanations. Forecasts are calculated by the saved regression model.
 """)
