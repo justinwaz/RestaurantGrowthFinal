@@ -381,7 +381,7 @@ with help_tab:
         st.write(f"**Final training sample:** {model['training_observations']:,} observations across "
                  f"{model['training_companies']} companies; target years {model['first_target_year']}–{model['last_target_year']}.")
     with st.expander("Why are the 95% intervals wide?"):
-        st.write("Prediction intervals include uncertainty in the fitted relationship and variation in individual outcomes. "
+        st.write("Prediction intervals include uncertainty in the fitted relationship plus the natural spread of individual company results. "
                  "They aim for 95% coverage under the assumptions, not 95% point-prediction accuracy. "
                  "Substantial unexplained variation produces wide, often similarly sized intervals.")
         st.write("A range crossing zero permits both decline and growth; it does not test whether a coefficient is zero. "
