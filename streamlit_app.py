@@ -366,7 +366,7 @@ with help_tab:
         labels = {"Intercept": "Intercept", "revenue_growth": "Revenue growth", "stock_price_change": "Stock-price change"}
         st.dataframe(pd.DataFrame({"Term": [labels.get(term, term) for term in model["feature_order"]],
                                   "Coefficient": model["coefficients"]}).style.format({"Coefficient": "{:.6f}"}), hide_index=True)
-        st.caption("Inputs use decimals: 0.10 means 10%. OLS minimizes squared training errors. "
+        st.caption("Inputs use decimals: 0.10 means 10%. OLS finds the line that best fits the historical data. "
                    "All companies use the same pooled model; categories are descriptive and relationships are not causal.")
     with st.expander("How were data prepared and models evaluated?"):
         st.markdown("""
