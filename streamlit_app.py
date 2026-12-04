@@ -13,7 +13,7 @@ BASE = Path(__file__).resolve().parent
 # GitHub and BU-shared Colab links 
 REPOSITORY = "https://github.com/justinwaz/RestaurantGrowthFinal/tree/main"
 COLAB_URL = "https://colab.research.google.com/drive/1byXtLJzB5yjePW4gMPvk2C-6uAuF099x?usp=sharing"
-NOTEBOOK = "Restaurant_Revenue_Forecast-3.ipynb"  
+NOTEBOOK = "Restaurant_Revenue_Forecast.ipynb"  
 st.set_page_config(page_title="Restaurant Revenue Forecast", page_icon="🍽️", layout="wide")
 
 # Small saved files are read directly: no training occurs in this app.
